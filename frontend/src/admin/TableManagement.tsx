@@ -76,9 +76,12 @@ export const TableManagement: React.FC<TableManagementProps> = ({
     const ssid = (wifiMeta?.ssid || "Restaurant Hotspot").replace(/</g, "&lt;");
     return `
   <div class="card">
-    <div class="hdr">
-      <h1>Shree Prasad Khanaval</h1>
-      <p>श्री प्रसाद खानावळ</p>
+    <div class="hdr" style="display:flex;align-items:center;justify-content:center;gap:14px;">
+      <img src="/uploads/logos/shree-prasad-logo.png?v=2.4" alt="Logo" style="width:62px;height:62px;border-radius:14px;background:#fff;padding:2px;object-fit:contain;" />
+      <div style="text-align:left;">
+        <h1>Shree Prasad Khanaval</h1>
+        <p>श्री प्रसाद खानावळ</p>
+      </div>
     </div>
     <div class="tbl-wrap"><span class="tbl">TABLE ${table.table_number} • टेबल ${table.table_number}</span></div>
     <div class="steps">

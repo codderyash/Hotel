@@ -1,11 +1,12 @@
 /* ScanServe Offline Service Worker (caches app shell, icons, voice MP3s & chimes; never caches /api, /ws, version.json, or .apk) */
-const CACHE_NAME = "shree-prasad-v6";
+const CACHE_NAME = "shree-prasad-v7";
 const PRECACHE_URLS = [
   "/",
   "/admin",
   "/owner",
   "/kitchen",
   "/favicon.svg",
+  "/icons/favicon.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/sounds/new-order.wav",
