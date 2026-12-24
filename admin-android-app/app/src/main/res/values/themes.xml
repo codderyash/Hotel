@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.ShreePrasadAdmin" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_green</item>
+        <item name="colorPrimaryDark">@color/brand_green_dark</item>
+        <item name="colorAccent">@color/accent_saffron</item>
+        <item name="android:windowBackground">@color/cream_bg</item>
+        <item name="android:statusBarColor">@color/brand_green_dark</item>
+    </style>
+</resources>

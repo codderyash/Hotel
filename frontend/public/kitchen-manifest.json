@@ -1,0 +1,17 @@
+{
+  "name": "Shree Prasad Kitchen — Order Display",
+  "short_name": "Kitchen",
+  "description": "Real-time kitchen order display over local Wi-Fi (Powered by ScanServe)",
+  "start_url": "/kitchen",
+  "scope": "/",
+  "id": "/kitchen",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0C0A09",
+  "theme_color": "#14532D",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

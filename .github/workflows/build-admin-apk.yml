@@ -1,0 +1,57 @@
+name: Build SP Admin Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "admin-android-app/**"
+      - ".github/workflows/build-admin-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Build Debug APK
+        working-directory: admin-android-app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Copy APK to SP-Owner.apk
+        run: cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk SP-Owner.apk
+
+      - name: Upload SP-Owner.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SP-Owner-APK
+          path: SP-Owner.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0-latest >/dev/null 2>&1; then
+            gh release upload v1.0-latest SP-Owner.apk --clobber
+          else
+            gh release create v1.0-latest SP-Owner.apk \
+              --title "Shree Prasad Khanaval - Owner App (SP Admin)" \
+              --notes "Direct install APK for the restaurant owner. Download **SP-Owner.apk**, tap to install on Android, allow Install unknown apps if prompted, and open **SP Admin**." \
+              --latest
+          fi

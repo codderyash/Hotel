@@ -1,0 +1,40 @@
+# Environment & secrets
+.env
+backend/.env
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+backend/venv/
+.venv/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Runtime generated files (keep folders via .gitkeep)
+backups/*.sql
+backups/*.zip
+*.log
+
+# Local fallback DB / local MySQL data if used
+*.db
+*.sqlite3
+mysql_data/
+mysql_local.ini
+
+# Android local config & build outputs
+admin-android-app/local.properties
+admin-android-app/.gradle/
+admin-android-app/**/build/
+uploads/*.apk
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

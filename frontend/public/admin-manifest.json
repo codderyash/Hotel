@@ -1,0 +1,17 @@
+{
+  "name": "Shree Prasad Khanaval — Owner App",
+  "short_name": "Shree Prasad",
+  "description": "All-in-one Orders, Kitchen, 4 Tables, Menu & Billing app",
+  "start_url": "/owner",
+  "scope": "/",
+  "id": "/owner",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF6EE",
+  "theme_color": "#14532D",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
