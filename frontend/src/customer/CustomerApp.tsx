@@ -254,17 +254,19 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ onToast }) => {
   return (
     <div className="min-h-screen bg-cream-100 pb-28">
       <header className="bg-brand-800 text-white sticky top-0 z-30 shadow-sm border-b-4 border-accent-600">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          <BrandLogo
-            restaurantName={restaurant.name}
-            marathiName={restaurant.tagline}
-            logoUrl={restaurant.logo_url}
-            dark
-          />
+        <div className="max-w-2xl md:max-w-4xl lg:max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 flex-wrap">
+          <div className="min-w-0 flex-1">
+            <BrandLogo
+              restaurantName={restaurant.name}
+              marathiName={restaurant.tagline}
+              logoUrl={restaurant.logo_url}
+              dark
+            />
+          </div>
 
           <div className="flex flex-col items-end gap-1.5 shrink-0">
             <LanguageToggle dark />
-            <div className="inline-flex items-center gap-1 bg-accent-600 px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm">
+            <div className="inline-flex items-center gap-1 bg-accent-600 px-2.5 sm:px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm whitespace-nowrap">
               <MapPin className="w-3.5 h-3.5" />
               {t("common.table")} {session.table_number}
             </div>
@@ -273,7 +275,7 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ onToast }) => {
 
         {/* Simple 3-button row: Menu / Call Waiter / Request Bill */}
         <div className="bg-brand-900/70 border-t border-white/10">
-          <div className="max-w-2xl mx-auto px-3 py-2 grid grid-cols-3 gap-2">
+          <div className="max-w-2xl md:max-w-4xl lg:max-w-5xl mx-auto px-2.5 sm:px-4 py-2 grid grid-cols-3 gap-1.5 sm:gap-2">
             <div className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-white text-brand-900 text-xs font-bold text-center">
               <UtensilsCrossed className="w-3.5 h-3.5 shrink-0" />
               <span className="leading-tight">{t("customer.menu")}</span>
@@ -302,7 +304,7 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ onToast }) => {
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 pt-4">
+      <main className="max-w-2xl md:max-w-4xl lg:max-w-5xl mx-auto px-3 sm:px-4 pt-4">
         <div className="mb-3 px-3.5 py-2.5 rounded-xl bg-accent-50 border border-accent-200 text-xs font-semibold text-accent-900 text-center space-y-0.5">
           <div>
             {lang === "mr"
@@ -398,7 +400,7 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ onToast }) => {
             {t("customer.noItemsFound")}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5">
             {filteredItems.map((item) => (
               <MenuItemCard
                 key={item.id}
@@ -438,11 +440,11 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({ onToast }) => {
       </main>
 
       {cartCount > 0 && (
-        <div className="fixed bottom-4 left-0 right-0 z-40 px-4">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 right-0 z-40 px-3 sm:px-4">
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="max-w-2xl mx-auto w-full bg-accent-600 hover:bg-accent-700 text-white rounded-2xl px-5 py-4 shadow-xl flex items-center justify-between active:scale-[0.99] transition"
+            className="max-w-2xl md:max-w-4xl lg:max-w-5xl mx-auto w-full bg-accent-600 hover:bg-accent-700 text-white rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 shadow-xl flex items-center justify-between gap-2 active:scale-[0.99] transition"
           >
             <div className="text-left">
               <div className="text-xs font-bold text-amber-100">

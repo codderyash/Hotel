@@ -26,7 +26,7 @@ import { OwnerApp } from "./owner/OwnerApp";
 function LandingPage() {
   const { t } = useI18n();
   return (
-    <div className="min-h-screen bg-cream-100 flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen bg-cream-100 flex flex-col items-center justify-center p-4 sm:p-6">
       <div className="fixed top-4 right-4 z-20">
         <LanguageToggle />
       </div>
@@ -53,7 +53,7 @@ function LandingPage() {
             <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5 text-center">
               {t("landing.selectTablePreview")}
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[1, 2, 3, 4].map((num) => (
                 <a
                   key={num}

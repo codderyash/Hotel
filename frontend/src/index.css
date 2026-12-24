@@ -9,6 +9,12 @@
     background-color: #fbf6ee;
     color: #1c1917;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  /* Responsive touch-friendly scrolling for wide data tables on phones */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
   }
 
   /* Give Devanagari matras generous vertical breathing room */

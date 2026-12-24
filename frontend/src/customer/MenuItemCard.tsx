@@ -33,7 +33,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
       }`}
     >
       {/* Food Image or Clean Neutral Local Placeholder */}
-      <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-cream-100 border border-cream-200 flex items-center justify-center">
+      <div className="relative w-16 h-16 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-cream-100 border border-cream-200 flex items-center justify-center">
         {item.image_url ? (
           <img
             src={item.image_url}

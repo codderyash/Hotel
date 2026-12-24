@@ -382,7 +382,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ user, onLogout, onToas
         </footer>
 
         {/* Thumb-friendly Bottom Navigation Bar for Owner's Smartphone */}
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-brand-900 text-white border-t-2 border-accent-600 grid grid-cols-5 no-print shadow-2xl">
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-brand-900 text-white border-t-2 border-accent-600 grid grid-cols-5 no-print shadow-2xl pb-[env(safe-area-inset-bottom)]">
           {[
             { id: "overview" as AdminPage, label: t("admin.home"), icon: LayoutDashboard },
             { id: "orders" as AdminPage, label: t("admin.orders"), icon: ClipboardList },
@@ -401,8 +401,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ user, onLogout, onToas
                   active ? "text-amber-300 bg-white/10" : "text-emerald-100/75"
                 }`}
               >
-                <Icon className="w-5 h-5 mb-0.5" />
-                <span>{item.label}</span>
+                <Icon className="w-5 h-5 mb-0.5 shrink-0" />
+                <span className="truncate max-w-full">{item.label}</span>
               </button>
             );
           })}

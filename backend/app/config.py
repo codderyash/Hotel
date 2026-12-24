@@ -17,7 +17,7 @@ QR_CODES_DIR = BASE_DIR / "qr_codes"
 BACKUPS_DIR = BASE_DIR / "backups"
 WIFI_CONFIG_PATH = BASE_DIR / "wifi_config.json"
 
-APP_VERSION = "2.3.0"
+APP_VERSION = "2.3.1"
 
 
 class Settings(BaseSettings):

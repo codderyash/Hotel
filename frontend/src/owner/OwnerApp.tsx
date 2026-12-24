@@ -682,7 +682,7 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
         )}
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-30 bg-brand-900 text-white border-t-2 border-accent-600 grid grid-cols-4 shadow-2xl no-print">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 bg-brand-900 text-white border-t-2 border-accent-600 grid grid-cols-4 shadow-2xl no-print pb-[env(safe-area-inset-bottom)]">
         {(
           [
             { id: "orders", label: t("owner.tabOrders"), icon: ClipboardList, badge: newOrders.length },
@@ -705,7 +705,7 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
               <Icon className="w-5 h-5 mb-0.5" />
               <span>{item.label}</span>
               {item.badge > 0 && (
-                <span className="absolute top-1.5 right-4 min-w-[18px] h-[18px] rounded-full bg-accent-600 text-white text-[10px] font-black flex items-center justify-center px-1">
+                <span className="absolute top-1.5 right-[calc(50%-22px)] min-w-[18px] h-[18px] rounded-full bg-accent-600 text-white text-[10px] font-black flex items-center justify-center px-1">
                   {item.badge}
                 </span>
               )}
@@ -720,7 +720,7 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
         title={t("owner.takeOrder")}
       >
         <div className="space-y-3 text-sm">
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
             <button
               type="button"
               onClick={() => setManualTable("")}
