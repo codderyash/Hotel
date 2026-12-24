@@ -55,7 +55,11 @@ async def create_waiter_request(
     if not table:
         raise HTTPException(status_code=404, detail="Table not found.")
 
-    if payload.table_token and payload.table_token != table.qr_token:
+    if (
+        payload.table_token
+        and payload.table_token != table.qr_token
+        and not restaurant.allow_legacy_table_url
+    ):
         raise HTTPException(status_code=403, detail="Invalid table QR token.")
 
     session = None

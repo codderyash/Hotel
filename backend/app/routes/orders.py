@@ -57,7 +57,7 @@ async def place_customer_order(
         )
 
     if payload.table_token:
-        if payload.table_token != table.qr_token:
+        if payload.table_token != table.qr_token and not restaurant.allow_legacy_table_url:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Invalid table QR token.",
