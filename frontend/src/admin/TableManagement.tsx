@@ -77,7 +77,7 @@ export const TableManagement: React.FC<TableManagementProps> = ({
     return `
   <div class="card">
     <div class="hdr" style="display:flex;align-items:center;justify-content:center;gap:14px;">
-      <img src="/uploads/logos/shree-prasad-logo.png?v=2.4" alt="Logo" style="width:62px;height:62px;border-radius:14px;background:#fff;padding:2px;object-fit:contain;" />
+      <img src="/uploads/logos/shree-prasad-logo.png?v=2.4.1" alt="Logo" style="width:62px;height:62px;border-radius:14px;background:#000;padding:2px;object-fit:contain;border:2px solid #D97706;" />
       <div style="text-align:left;">
         <h1>Shree Prasad Khanaval</h1>
         <p>श्री प्रसाद खानावळ</p>

@@ -117,7 +117,7 @@ def generate_table_qr_image(
                 lx = 38
                 ly = 44 + (84 - logo.height) // 2
                 draw.rounded_rectangle(
-                    [lx - 6, 38, lx + 84 + 6, 134], radius=14, fill="#FFFFFF"
+                    [lx - 6, 38, lx + 84 + 6, 134], radius=14, fill="#000000", outline="#D97706", width=2
                 )
                 card.paste(logo, (lx + (84 - logo.width) // 2, ly), logo)
                 text_center_x = (card_w + 110) // 2

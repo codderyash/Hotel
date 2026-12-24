@@ -22,14 +22,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   compact = false,
 }) => {
   const rawSrc = logoUrl || DEFAULT_LOGO_URL;
-  const src = rawSrc.includes("?") ? rawSrc : `${rawSrc}?v=2.4`;
+  const src = rawSrc.includes("?") ? rawSrc : `${rawSrc}?v=2.4.1`;
 
   return (
     <div className="flex items-center gap-3 select-none min-w-0">
       <img
         src={src}
         alt={restaurantName}
-        className="w-11 h-11 rounded-xl object-contain bg-white p-0.5 shrink-0 shadow-sm"
+        className="w-11 h-11 rounded-xl object-contain bg-black p-0.5 shrink-0 shadow-sm border border-amber-500/40"
       />
 
       {!compact && (
