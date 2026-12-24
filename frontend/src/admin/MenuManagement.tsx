@@ -263,11 +263,19 @@ export const MenuManagement: React.FC<MenuManagementProps> = ({
                 </td>
                 <td className="px-4 py-3 text-stone-600">{catName(item.category_name || "")}</td>
                 <td className="px-4 py-3 font-bold text-brand-800">
-                  {formatMoney(item.effective_price, currencySymbol)}
-                  {Number(item.discount_percent) > 0 && (
-                    <span className="block text-[11px] font-normal text-stone-400 line-through">
-                      {formatMoney(item.price, currencySymbol)}
+                  {Number(item.price) <= 0 ? (
+                    <span className="inline-block px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold">
+                      APS • Ask for Price
                     </span>
+                  ) : (
+                    <>
+                      {formatMoney(item.effective_price, currencySymbol)}
+                      {Number(item.discount_percent) > 0 && (
+                        <span className="block text-[11px] font-normal text-stone-400 line-through">
+                          {formatMoney(item.price, currencySymbol)}
+                        </span>
+                      )}
+                    </>
                   )}
                 </td>
                 <td className="px-4 py-3 text-stone-600">

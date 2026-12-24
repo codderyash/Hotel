@@ -40,7 +40,7 @@ export const OrderBoard: React.FC<OrderBoardProps> = ({
   onAction,
   onReject,
 }) => {
-  const { t, itemName, statusLabel } = useI18n();
+  const { t, itemName, itemDesc, statusLabel } = useI18n();
   const [tableFilter, setTableFilter] = useState<number | "all">("all");
   const [showCompleted, setShowCompleted] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -201,6 +201,11 @@ export const OrderBoard: React.FC<OrderBoardProps> = ({
                     {itemName(item.item_name_snapshot)}
                   </span>
                 </div>
+                {itemDesc({ name: item.item_name_snapshot, description: null }) && (
+                  <div className={`text-[11px] mt-0.5 leading-snug ${dark ? "text-stone-400" : "text-stone-500"}`}>
+                    {itemDesc({ name: item.item_name_snapshot, description: null })}
+                  </div>
+                )}
                 {item.special_instructions && (
                   <div
                     className={`mt-1 text-xs font-semibold rounded-lg px-2 py-1 border ${

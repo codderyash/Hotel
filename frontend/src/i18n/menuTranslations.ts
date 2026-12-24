@@ -1,95 +1,73 @@
 /**
- * Local offline Marathi names & short descriptions for demo categories & menu items.
- * Preserves existing MySQL records untouched and cleanly falls back to the item's
- * stored English text for any newly added custom dishes.
+ * Official offline Marathi names & descriptions (including exact Thali components)
+ * for Shree Prasad Khanaval (श्री प्रसाद खानावळ) — 4 categories, 27 items.
  */
 
 export const CATEGORY_MR: Record<string, string> = {
-  starters: "स्टार्टर्स",
-  "Starters": "स्टार्टर्स",
-  "main-course": "मुख्य जेवण",
-  "Main Course": "मुख्य जेवण",
-  "biryani-rice": "बिर्याणी व भात",
-  "Biryani & Rice": "बिर्याणी व भात",
-  "breads-sides": "पोळी / रोटी व इतर",
-  "Breads & Sides": "पोळी / रोटी व इतर",
-  beverages: "पेये",
-  "Beverages": "पेये",
-  desserts: "गोड पदार्थ",
-  "Desserts": "गोड पदार्थ",
+  breakfast: "नाश्ता",
+  Breakfast: "नाश्ता",
+  "main-course": "जेवण",
+  "Main Course": "जेवण",
+  thali: "थाळी",
+  Thali: "थाळी",
+  "fish-fry": "फ्राय",
+  "Fish Fry": "फ्राय",
 };
 
 export const ITEM_MR: Record<string, { name: string; desc?: string }> = {
-  "Paneer Tikka Classic": {
-    name: "पनीर टिक्का",
-    desc: "मसाल्यात मुरवून भाजलेले पनीर व हिरवी चटणी.",
+  // Category 1: Breakfast | नाश्ता (8)
+  Tea: { name: "चहा" },
+  Coffee: { name: "कॉफी" },
+  "Pineapple Sheera": { name: "पायनॅपल शिरा" },
+  "Kanda Poha": { name: "कांदापोहे" },
+  Upma: { name: "उपमा" },
+  "Misal Pav": { name: "मिसळ पाव" },
+  "Omelette Pav (Single)": { name: "ऑम्लेट पाव (सिंगल)" },
+  "Bhurji Pav (Single)": { name: "भुर्जी पाव (सिंगल)" },
+
+  // Category 2: Main Course | जेवण (9)
+  Bhakri: { name: "भाकरी" },
+  Chapati: { name: "चपाती" },
+  "Rice (1 Bowl)": { name: "भात (१ वाटी)" },
+  Solkadhi: { name: "सोलकढी" },
+  Modak: { name: "मोदक" },
+  "Puran Poli": { name: "पुरणपोळी" },
+  "Sukat Bhakri": { name: "सुकट भाकरी" },
+  "Chicken Bhakri": { name: "चिकन भाकरी" },
+  "Prawn Masala": { name: "कोलंबी मसाला" },
+
+  // Category 3: Thali | थाळी (7) — exact official components
+  "Veg Thali": {
+    name: "व्हेज थाळी",
+    desc: "डाळ, भात, चपाती, लोणचं.",
   },
-  "Crispy Corn Chilli Pepper": {
-    name: "कुरकुरीत कॉर्न",
-    desc: "काळी मिरी व शिमला मिरचीसोबत तळलेले गोड मक्याचे दाणे.",
+  "Chicken Thali": {
+    name: "चिकन थाळी",
+    desc: "भात, चपाती, चिकन.",
   },
-  "Tandoori Chicken Wings": {
-    name: "तंदुरी चिकन विंग्ज",
-    desc: "मसालेदार तंदुरी चिकन विंग्ज.",
+  "Egg Thali": {
+    name: "अंडा थाळी",
+    desc: "भात, चपाती, अंडा करी.",
   },
-  "Mushroom Bruschetta": {
-    name: "मशरूम ब्रुशेटा",
-    desc: "लसूण बटर मशरूम व भाजलेला ब्रेड.",
+  "Prawn Thali": {
+    name: "कोलंबी थाळी",
+    desc: "चपाती, भात, कोलंबी, रस्सा.",
   },
-  "Paneer Butter Masala": {
-    name: "पनीर बटर मसाला",
-    desc: "मऊ पनीर व स्वादिष्ट टोमॅटो-काजू ग्रेव्ही.",
+  "Pomfret Thali": {
+    name: "पापलेट थाळी",
+    desc: "भात, चपाती, पापलेट फ्राय, कोलंबी रस्सा.",
   },
-  "Dal Makhani Heritage": {
-    name: "दाल मखनी",
-    desc: "मंद आचेवर शिजवलेली दाट व चवदार काळ्या उडदाची डाळ.",
+  "Surmai Thali": {
+    name: "सुरमई थाळी",
+    desc: "भात, चपाती, सुरमई फ्राय, कोलंबी रस्सा.",
   },
-  "Butter Chicken Supreme": {
-    name: "बटर चिकन",
-    desc: "बटर व टोमॅटो ग्रेव्हीतील मऊ तंदुरी चिकन.",
+  "Bangda Thali": {
+    name: "बांगडा थाळी",
+    desc: "भात, चपाती, बांगडा फ्राय, कोलंबी रस्सा.",
   },
-  "Malabar Prawn Curry": {
-    name: "कोळंबी करी",
-    desc: "नारळाच्या रसात बनवलेली स्वादिष्ट कोळंबी करी.",
-  },
-  "Hyderabadi Veg Dum Biryani": {
-    name: "व्हेज दम बिर्याणी",
-    desc: "भाज्या व सुगंधी बासमती तांदळाची दम बिर्याणी.",
-  },
-  "Signature Chicken Dum Biryani": {
-    name: "चिकन दम बिर्याणी",
-    desc: "मसालेदार चिकन व सुगंधी बासमती दम बिर्याणी.",
-  },
-  "Jeera Pulao": {
-    name: "जिरा भात",
-    desc: "तुपात जिऱ्याची फोडणी दिलेला मोकळा बासमती भात.",
-  },
-  "Butter Garlic Naan": {
-    name: "बटर लसूण नान",
-    desc: "लसूण बटर लावलेली मऊ तंदुरी नान.",
-  },
-  "Tandoori Roti": {
-    name: "तंदुरी रोटी",
-    desc: "गरमागरम गव्हाची तंदुरी रोटी.",
-  },
-  "Cucumber Mint Raita": {
-    name: "काकडी पुदिना रायता",
-    desc: "थंड दही, काकडी व पुदिन्याचा रायता.",
-  },
-  "Mango Lassi": {
-    name: "आंबा लस्सी",
-    desc: "हापूस आंबा व घट्ट दह्याची थंड लस्सी.",
-  },
-  "Fresh Lime Soda": {
-    name: "लिंबू सरबत सोडा",
-    desc: "थंडगार गोड किंवा खारट लिंबू सोडा.",
-  },
-  "Filter Coffee": {
-    name: "फिल्टर कॉफी",
-    desc: "दाट व गरमागरम साउथ इंडियन फिल्टर कॉफी.",
-  },
-  "Warm Gulab Jamun": {
-    name: "गरमागरम गुलाबजाम",
-    desc: "वेलची पाकात मुरवलेले मऊ गुलाबजाम.",
-  },
+
+  // Category 4: Fish Fry | फ्राय (3)
+  "Pomfret Fry": { name: "पापलेट फ्राय" },
+  "Surmai Fry": { name: "सुरमई फ्राय" },
+  "Bangda Fry": { name: "बांगडा फ्राय" },
 };

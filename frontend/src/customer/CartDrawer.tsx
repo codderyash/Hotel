@@ -32,7 +32,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onRemoveItem,
   onPlaceOrder,
 }) => {
-  const { t, itemName } = useI18n();
+  const { t, itemName, itemDesc } = useI18n();
   if (!open) return null;
 
   const sym = restaurant.currency_symbol || "₹";
@@ -97,6 +97,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <div className="font-bold text-stone-900 text-base leading-snug">
                         {itemName(entry.menuItem)}
                       </div>
+                      {itemDesc(entry.menuItem) && (
+                        <div className="text-[11px] text-stone-500 mt-0.5 leading-snug">
+                          {itemDesc(entry.menuItem)}
+                        </div>
+                      )}
                       <div className="text-sm font-semibold text-brand-800 mt-0.5">
                         {formatMoney(
                           Number(entry.menuItem.effective_price) * entry.quantity,

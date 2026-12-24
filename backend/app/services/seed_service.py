@@ -26,33 +26,44 @@ logger = logging.getLogger(__name__)
 
 
 DEMO_CATEGORIES = [
-    ("Starters", "starters", "Crispy bites & freshly grilled appetizers", "flame", 1),
-    ("Main Course", "main-course", "Hearty curries, signatures & house classics", "utensils", 2),
-    ("Biryani & Rice", "biryani-rice", "Fragrant slow-cooked basmati delicacies", "soup", 3),
-    ("Breads & Sides", "breads-sides", "Tandoor-baked breads & fresh accompaniments", "wheat", 4),
-    ("Beverages", "beverages", "Coolers, lassis, coffees & artisan teas", "cup-soda", 5),
-    ("Desserts", "desserts", "Sweet finishes crafted in-house", "cake-slice", 6),
+    ("Breakfast", "breakfast", "Fresh morning breakfast & hot beverages", "coffee", 1),
+    ("Main Course", "main-course", "Homestyle Konkani & Maharashtrian dishes", "utensils", 2),
+    ("Thali", "thali", "Complete traditional thali meals", "soup", 3),
+    ("Fish Fry", "fish-fry", "Fresh coastal fish fry (APS - Ask for Price)", "fish", 4),
 ]
 
 DEMO_MENU_ITEMS = [
-    ("starters", "Paneer Tikka Classic", "Char-grilled cottage cheese cubes marinated in smoked hung curd and house spices, served with mint chutney.", "280.00", "10.00", "Chef Special", "/uploads/menu/paneer-tikka.svg", True, True, True, "medium", 12, 1),
-    ("starters", "Crispy Corn Chilli Pepper", "Golden sweet corn kernels tossed with cracked black pepper, spring onions and bell peppers.", "220.00", "0.00", None, "/uploads/menu/crispy-corn.svg", True, True, False, "mild", 10, 2),
-    ("starters", "Tandoori Chicken Wings", "Juicy spice-rubbed wings roasted in our clay oven with tangy lemon-garlic glaze.", "340.00", "0.00", "Bestseller", "/uploads/menu/tandoori-wings.svg", False, True, True, "hot", 15, 3),
-    ("starters", "Mushroom Bruschetta", "Toasted sourdough topped with garlic butter wild mushrooms, herbs and aged parmesan.", "250.00", "0.00", None, "/uploads/menu/mushroom-bruschetta.svg", True, True, False, "none", 10, 4),
-    ("main-course", "Paneer Butter Masala", "Velvety tomato-cashew gravy simmered with cultured butter, kasuri methi and soft paneer.", "340.00", "0.00", "Bestseller", "/uploads/menu/paneer-butter-masala.svg", True, True, True, "mild", 15, 1),
-    ("main-course", "Dal Makhani Heritage", "Slow-simmered whole black lentils cooked overnight with cream, ginger and mild spices.", "290.00", "15.00", "15% Off", "/uploads/menu/dal-makhani.svg", True, True, True, "mild", 14, 2),
-    ("main-course", "Butter Chicken Supreme", "Tender tandoori chicken folded into a rich spiced tomato makhani sauce.", "420.00", "0.00", "Bestseller", "/uploads/menu/butter-chicken.svg", False, True, True, "medium", 18, 3),
-    ("main-course", "Malabar Prawn Curry", "Coastal coconut curry infused with curry leaves, kokum and fresh tiger prawns.", "520.00", "0.00", "Weekend Special", "/uploads/menu/prawn-curry.svg", False, False, False, "medium", 20, 4),
-    ("biryani-rice", "Hyderabadi Veg Dum Biryani", "Aged basmati layered with seasonal vegetables, saffron, caramelized onions and mint.", "310.00", "0.00", None, "/uploads/menu/veg-biryani.svg", True, True, False, "medium", 16, 1),
-    ("biryani-rice", "Signature Chicken Dum Biryani", "Aromatic saffron rice slow-sealed with marinated chicken, served with raita and salan.", "390.00", "10.00", "10% Off", "/uploads/menu/chicken-biryani.svg", False, True, True, "medium", 18, 2),
-    ("biryani-rice", "Jeera Pulao", "Fluffy basmati rice tempered with toasted cumin seeds and ghee.", "190.00", "0.00", None, "/uploads/menu/jeera-pulao.svg", True, True, False, "none", 10, 3),
-    ("breads-sides", "Butter Garlic Naan", "Soft hand-stretched tandoori flatbread brushed with roasted garlic butter and coriander.", "85.00", "0.00", None, "/uploads/menu/garlic-naan.svg", True, True, False, "none", 6, 1),
-    ("breads-sides", "Tandoori Roti", "Whole wheat rustic flatbread crisped on the walls of our clay oven.", "45.00", "0.00", None, "/uploads/menu/tandoori-roti.svg", True, True, False, "none", 5, 2),
-    ("breads-sides", "Cucumber Mint Raita", "Chilled whisked yogurt folded with grated cucumber, roasted cumin and fresh mint.", "95.00", "0.00", None, "/uploads/menu/raita.svg", True, True, False, "none", 4, 3),
-    ("beverages", "Mango Lassi", "Thick creamy yogurt smoothie blended with sweet Alphonso mango pulp.", "140.00", "0.00", "Refreshing", "/uploads/menu/mango-lassi.svg", True, True, True, "none", 5, 1),
-    ("beverages", "Fresh Lime Soda", "Sparkling citrus refresher prepared sweet, salted or mixed with mint.", "90.00", "0.00", None, "/uploads/menu/lime-soda.svg", True, True, False, "none", 4, 2),
-    ("beverages", "Filter Coffee", "South Indian slow-dripped dark roast coffee frothed with creamy milk.", "95.00", "0.00", None, "/uploads/menu/filter-coffee.svg", True, True, False, "none", 5, 3),
-    ("desserts", "Warm Gulab Jamun", "Golden milk-solid dumplings steeped in cardamom-rose syrup, served warm.", "150.00", "0.00", "House Favorite", "/uploads/menu/gulab-jamun.svg", True, True, True, "none", 6, 1),
+    # Breakfast (8)
+    ("breakfast", "Tea", None, "20.00", "0.00", None, None, True, True, False, "none", 6, 1),
+    ("breakfast", "Coffee", None, "30.00", "0.00", None, None, True, True, False, "none", 6, 2),
+    ("breakfast", "Pineapple Sheera", None, "50.00", "0.00", None, None, True, True, False, "none", 10, 3),
+    ("breakfast", "Kanda Poha", None, "50.00", "0.00", None, None, True, True, False, "none", 10, 4),
+    ("breakfast", "Upma", None, "50.00", "0.00", None, None, True, True, False, "none", 10, 5),
+    ("breakfast", "Misal Pav", None, "80.00", "0.00", None, None, True, True, False, "none", 12, 6),
+    ("breakfast", "Omelette Pav (Single)", None, "50.00", "0.00", None, None, False, True, False, "none", 10, 7),
+    ("breakfast", "Bhurji Pav (Single)", None, "60.00", "0.00", None, None, False, True, False, "none", 10, 8),
+    # Main Course (9)
+    ("main-course", "Bhakri", None, "25.00", "0.00", None, None, True, True, False, "none", 8, 1),
+    ("main-course", "Chapati", None, "15.00", "0.00", None, None, True, True, False, "none", 6, 2),
+    ("main-course", "Rice (1 Bowl)", None, "30.00", "0.00", None, None, True, True, False, "none", 6, 3),
+    ("main-course", "Solkadhi", None, "70.00", "0.00", None, None, True, True, False, "none", 5, 4),
+    ("main-course", "Modak", None, "30.00", "0.00", "Orders Accepted", None, True, True, False, "none", 10, 5),
+    ("main-course", "Puran Poli", None, "30.00", "0.00", "Orders Accepted", None, True, True, False, "none", 10, 6),
+    ("main-course", "Sukat Bhakri", None, "150.00", "0.00", None, None, False, True, False, "none", 15, 7),
+    ("main-course", "Chicken Bhakri", None, "200.00", "0.00", None, None, False, True, False, "none", 18, 8),
+    ("main-course", "Prawn Masala", None, "250.00", "0.00", None, None, False, True, False, "none", 18, 9),
+    # Thali (7)
+    ("thali", "Veg Thali", "Dal, Rice, Chapati, Pickle.", "200.00", "0.00", "Thali", None, True, True, False, "none", 15, 1),
+    ("thali", "Chicken Thali", "Rice, Chapati, Chicken.", "300.00", "0.00", "Thali", None, False, True, False, "none", 18, 2),
+    ("thali", "Egg Thali", "Rice, Chapati, Egg Curry.", "150.00", "0.00", "Thali", None, False, True, False, "none", 15, 3),
+    ("thali", "Prawn Thali", "Chapati, Rice, Prawns, Curry Gravy.", "350.00", "0.00", "Thali", None, False, True, False, "none", 20, 4),
+    ("thali", "Pomfret Thali", "Rice, Chapati, Pomfret Fry, Prawn Curry.", "0.00", "0.00", "APS", None, False, True, False, "none", 20, 5),
+    ("thali", "Surmai Thali", "Rice, Chapati, Surmai Fry, Prawn Curry.", "0.00", "0.00", "APS", None, False, True, False, "none", 20, 6),
+    ("thali", "Bangda Thali", "Rice, Chapati, Bangda Fry, Prawn Curry.", "0.00", "0.00", "APS", None, False, True, False, "none", 20, 7),
+    # Fish Fry (3)
+    ("fish-fry", "Pomfret Fry", None, "0.00", "0.00", "APS", None, False, True, False, "none", 15, 1),
+    ("fish-fry", "Surmai Fry", None, "0.00", "0.00", "APS", None, False, True, False, "none", 15, 2),
+    ("fish-fry", "Bangda Fry", None, "0.00", "0.00", "APS", None, False, True, False, "none", 15, 3),
 ]
 
 TABLE_LAYOUT = [
@@ -248,91 +259,6 @@ def seed_initial_data(db: Session) -> None:
             )
         db.flush()
 
-    # 7. Seed a few historical completed orders so charts look meaningful immediately
-    if db.query(Order).filter(Order.restaurant_id == restaurant.id).count() == 0:
-        tables = (
-            db.query(RestaurantTable)
-            .filter(RestaurantTable.restaurant_id == restaurant.id)
-            .limit(4)
-            .all()
-        )
-        items = (
-            db.query(MenuItem)
-            .filter(
-                MenuItem.restaurant_id == restaurant.id,
-                MenuItem.is_available == True,  # noqa: E712
-            )
-            .all()
-        )
-        if tables and len(items) >= 4:
-            now = datetime.utcnow()
-            sample_configs = [
-                (0, 2, [0, 4, 11], [1, 1, 2]),
-                (1, 1, [2, 6, 13], [1, 1, 2]),
-                (2, 0, [5, 9, 14], [1, 1, 2]),
-                (3, 3, [0, 8, 16], [1, 2, 2]),
-            ]
-            for idx, days_ago, item_idxs, qtys in sample_configs:
-                placed = now - timedelta(days=days_ago, hours=2 + idx)
-                order_items = []
-                subtotal = Decimal("0.00")
-                discount = Decimal("0.00")
-                for i_pos, qty in zip(item_idxs, qtys):
-                    mi = items[i_pos % len(items)]
-                    unit = Decimal(mi.price)
-                    disc_pct = Decimal(mi.discount_percent or 0)
-                    eff = (unit * (Decimal("100") - disc_pct) / Decimal("100")).quantize(
-                        Decimal("0.01")
-                    )
-                    line_gross = unit * qty
-                    line_net = eff * qty
-                    subtotal += line_gross
-                    discount += line_gross - line_net
-                    order_items.append(
-                        OrderItem(
-                            menu_item_id=mi.id,
-                            item_name_snapshot=mi.name,
-                            is_veg_snapshot=mi.is_veg,
-                            unit_price_snapshot=unit,
-                            discount_percent_snapshot=disc_pct,
-                            effective_unit_price=eff,
-                            quantity=qty,
-                            line_total=line_net,
-                        )
-                    )
-                taxable = subtotal - discount
-                tax = (taxable * Decimal("0.05")).quantize(Decimal("0.01"))
-                total = taxable + tax
-                code = f"SS-{placed.strftime('%Y%m%d')}-90{idx + 1}"
-                order = Order(
-                    order_code=code,
-                    restaurant_id=restaurant.id,
-                    table_id=tables[idx % len(tables)].id,
-                    source="qr",
-                    status="completed",
-                    subtotal=subtotal,
-                    discount_amount=discount,
-                    tax_rate=Decimal("5.00"),
-                    tax_amount=tax,
-                    total_amount=total,
-                    placed_at=placed,
-                    accepted_at=placed + timedelta(minutes=2),
-                    preparing_at=placed + timedelta(minutes=4),
-                    ready_at=placed + timedelta(minutes=16),
-                    served_at=placed + timedelta(minutes=19),
-                    completed_at=placed + timedelta(minutes=42),
-                )
-                order.items = order_items
-                order.status_history.append(
-                    OrderStatusHistory(
-                        from_status=None,
-                        to_status="completed",
-                        changed_by_role="system",
-                        note="Seeded historical demo order",
-                        created_at=placed,
-                    )
-                )
-                db.add(order)
-
+    # Note: Never auto-seed dummy/test orders on startup so commercial deployments stay clean.
     db.commit()
     logger.info("ScanServe seed check completed.")

@@ -581,7 +581,11 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
                         {itemName(m)}
                       </div>
                       <div className="text-xs font-extrabold text-brand-800">
-                        {formatMoney(m.effective_price, sym)}
+                        {Number(m.price) <= 0 ? (
+                          <span className="text-amber-800">APS • किंमत विचारा / Ask</span>
+                        ) : (
+                          formatMoney(m.effective_price, sym)
+                        )}
                       </div>
                     </div>
                   </div>

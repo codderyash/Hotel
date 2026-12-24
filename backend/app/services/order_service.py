@@ -229,6 +229,20 @@ def create_order_transaction(
             ),
         )
 
+    aps_unpriced = [
+        menu_map[mid].name
+        for mid in requested_ids
+        if Decimal(menu_map[mid].price or 0) <= 0
+    ]
+    if aps_unpriced:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Ask for Price (APS) — please confirm today's price with staff before ordering: "
+                + ", ".join(aps_unpriced)
+            ),
+        )
+
     subtotal_gross = Decimal("0.00")
     total_discount = Decimal("0.00")
     order_items_orm: list[OrderItem] = []
