@@ -17,6 +17,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ mode, onSuccess }) => {
     mode === "kitchen" ? "kitchen@scanserve.local" : "admin@scanserve.local"
   );
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +30,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ mode, onSuccess }) => {
         "/api/auth/login",
         {
           method: "POST",
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ email, password, remember_me: rememberMe }),
         }
       );
       setAuthSession(res.access_token, res.user);
@@ -97,6 +98,16 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ mode, onSuccess }) => {
               />
             </div>
           </div>
+
+          <label className="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="w-4 h-4 accent-brand-700 rounded"
+            />
+            Remember this device (keep me logged in)
+          </label>
 
           <button
             type="submit"

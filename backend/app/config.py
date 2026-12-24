@@ -15,6 +15,9 @@ MENU_UPLOADS_DIR = UPLOADS_DIR / "menu"
 LOGO_UPLOADS_DIR = UPLOADS_DIR / "logos"
 QR_CODES_DIR = BASE_DIR / "qr_codes"
 BACKUPS_DIR = BASE_DIR / "backups"
+WIFI_CONFIG_PATH = BASE_DIR / "wifi_config.json"
+
+APP_VERSION = "2.1.0"
 
 
 class Settings(BaseSettings):

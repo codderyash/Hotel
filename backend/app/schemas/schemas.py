@@ -15,6 +15,24 @@ from pydantic import BaseModel, ConfigDict, Field
 class LoginRequest(BaseModel):
     email: str = Field(min_length=3, max_length=150)
     password: str = Field(min_length=1, max_length=128)
+    remember_me: bool = True
+    device_name: Optional[str] = Field(default=None, max_length=120)
+
+
+class TrustedDeviceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    user_email: Optional[str] = None
+    user_name: Optional[str] = None
+    role: Optional[str] = None
+    device_name: str
+    ip_address: Optional[str] = None
+    created_at: datetime
+    last_seen_at: datetime
+    revoked_at: Optional[datetime] = None
+    is_current: bool = False
 
 
 class UserOut(BaseModel):
@@ -34,6 +52,7 @@ class UserOut(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    device_id: Optional[int] = None
     user: UserOut
 
 

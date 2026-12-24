@@ -1,10 +1,15 @@
-"""Offline system diagnostics, LAN IP info, backups and audit logs."""
+"""Offline system diagnostics, version info, Wi-Fi QR, LAN IP, backups and audit logs."""
 
+import io
+import json
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import BaseModel, Field
+import qrcode
 from sqlalchemy.orm import Session
 
-from app.config import BACKUPS_DIR, get_settings
+from app.config import APP_VERSION, BACKUPS_DIR, FRONTEND_DIST_DIR, WIFI_CONFIG_PATH, get_settings
 from app.database import get_db
 from app.models import AuditLog, User
 from app.security.auth import require_roles, resolve_restaurant_scope
@@ -15,12 +20,42 @@ from app.ws_manager import ws_manager
 router = APIRouter(prefix="/api/system", tags=["System & Offline Network"])
 
 
+class WifiConfigUpdate(BaseModel):
+    ssid: str = Field(min_length=1, max_length=64)
+    password: str = Field(default="", max_length=128)
+    security: str = Field(default="WPA", pattern="^(WPA|WEP|nopass)$")
+
+
+def _load_wifi_config() -> dict:
+    if WIFI_CONFIG_PATH.is_file():
+        try:
+            data = json.loads(WIFI_CONFIG_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return {
+                    "ssid": str(data.get("ssid", "")),
+                    "password": str(data.get("password", "")),
+                    "security": str(data.get("security", "WPA")),
+                }
+        except Exception:
+            pass
+    return {
+        "ssid": "ShreePrasad-Guest",
+        "password": "",
+        "security": "WPA",
+    }
+
+
+def _escape_wifi_field(val: str) -> str:
+    return val.replace("\\", "\\\\").replace(";", "\\;").replace(":", "\\:").replace(",", "\\,")
+
+
 @router.get("/health")
 def health_check():
     settings = get_settings()
     return {
         "status": "ok",
         "app": settings.APP_NAME,
+        "version": APP_VERSION,
         "tagline": "Scan. Order. Enjoy.",
         "mode": "offline_first",
         "lan_ip": detect_lan_ip(),
@@ -30,13 +65,85 @@ def health_check():
     }
 
 
+@router.get("/version")
+def get_version():
+    """Return current deployed frontend & backend version so installed apps auto-update."""
+    build_id = APP_VERSION
+    built_at = None
+    version_file = FRONTEND_DIST_DIR / "version.json"
+    if version_file.is_file():
+        try:
+            meta = json.loads(version_file.read_text(encoding="utf-8"))
+            build_id = str(meta.get("buildId", APP_VERSION))
+            built_at = meta.get("builtAt")
+        except Exception:
+            pass
+    return {
+        "version": APP_VERSION,
+        "build_id": build_id,
+        "built_at": built_at or datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@router.get("/wifi-config")
+def get_wifi_config_public():
+    """Return restaurant Wi-Fi SSID/security for customer connection instructions."""
+    cfg = _load_wifi_config()
+    return {
+        "ssid": cfg["ssid"],
+        "security": cfg["security"],
+        "has_password": bool(cfg["password"]),
+        "configured": WIFI_CONFIG_PATH.is_file(),
+    }
+
+
+@router.get("/wifi-config/admin")
+def get_wifi_config_admin(
+    _current_user: User = Depends(require_roles("admin", "super_admin")),
+):
+    return _load_wifi_config()
+
+
+@router.put("/wifi-config")
+def update_wifi_config(
+    payload: WifiConfigUpdate,
+    _current_user: User = Depends(require_roles("admin", "super_admin")),
+):
+    data = {
+        "ssid": payload.ssid.strip(),
+        "password": payload.password if payload.security != "nopass" else "",
+        "security": payload.security,
+    }
+    WIFI_CONFIG_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    return data
+
+
+@router.get("/wifi-qr")
+def get_wifi_qr_png():
+    """Generate a standard offline Wi-Fi connection QR code (WIFI:T:...;S:...;P:...;;)."""
+    cfg = _load_wifi_config()
+    sec = cfg["security"]
+    ssid = _escape_wifi_field(cfg["ssid"])
+    pwd = _escape_wifi_field(cfg["password"]) if sec != "nopass" else ""
+    payload = f"WIFI:T:{sec};S:{ssid};P:{pwd};;"
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
+        box_size=10,
+        border=2,
+    )
+    qr.add_data(payload)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="#14532D", back_color="#FFFFFF")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return StreamingResponse(buf, media_type="image/png")
+
+
 @router.get("/kitchen-qr")
 def get_kitchen_qr_png():
     """Return a local QR code PNG pointing kitchen staff phones to /kitchen over Wi-Fi."""
-    import io
-    import qrcode
-    from fastapi.responses import StreamingResponse
-
     url = f"{get_base_server_url().rstrip('/')}/kitchen"
     qr = qrcode.QRCode(
         version=None,

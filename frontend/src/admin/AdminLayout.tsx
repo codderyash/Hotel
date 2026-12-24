@@ -22,7 +22,15 @@ import {
 import type { Restaurant, User } from "../types";
 import { apiRequest } from "../services/api";
 import { ReconnectingWebSocket } from "../services/ws";
-import { playAlertBeep, playNewOrderChime, unlockNotificationSound } from "../services/sound";
+import {
+  announceNewOrder,
+  announceWaiterRequest,
+  getSoundEnabled,
+  setSoundEnabled as persistSoundEnabled,
+  syncPendingOrdersForAlerts,
+  unlockNotificationSound,
+  useSoundAlertState,
+} from "../services/sound";
 import { BrandLogo } from "../components/BrandLogo";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { Modal } from "../components/Modal";
@@ -60,7 +68,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ user, onLogout, onToas
   const [kitchenDevices, setKitchenDevices] = useState(0);
   const [refreshSignal, setRefreshSignal] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundState = useSoundAlertState();
+  const soundEnabled = soundState !== "muted";
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<{
     prompt: () => Promise<void>;
@@ -93,17 +102,27 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ user, onLogout, onToas
   };
 
   const handleToggleSound = () => {
-    if (!soundEnabled) {
+    if (soundState === "blocked" || !getSoundEnabled()) {
       unlockNotificationSound();
-      setSoundEnabled(true);
-      onToast("success", "Order sound alerts enabled on this device.");
+      onToast("success", "Order voice alerts enabled on this device.");
     } else {
-      setSoundEnabled(false);
+      persistSoundEnabled(false);
     }
   };
 
   useEffect(() => {
     void apiRequest<Restaurant>("/api/restaurant/public").then(setRestaurant);
+    // Keep unacknowledged repeat alerts synced across Admin pages too
+    const sync = () => {
+      void apiRequest<Array<{ id: number; status: string; table_number?: number | null }>>(
+        "/api/orders/kitchen/live"
+      )
+        .then((list) => syncPendingOrdersForAlerts(list, false))
+        .catch(() => {});
+    };
+    sync();
+    const id = window.setInterval(sync, 12000);
+    return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -127,11 +146,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ user, onLogout, onToas
         ) {
           setRefreshSignal((s) => s + 1);
           if (msg.event === "order_created") {
-            if (soundEnabled) playNewOrderChime();
-            onToast("info", "New order received!");
+            const ord = msg.data as { id?: number; table_number?: number | null };
+            if (typeof ord.id === "number") {
+              announceNewOrder(ord.id, ord.table_number ?? null);
+            }
+            const tbl = ord.table_number ? `Table ${ord.table_number}` : "Walk-in";
+            onToast("info", `New order received from ${tbl}!`);
+          } else if (msg.event === "order_updated") {
+            void apiRequest<Array<{ id: number; status: string; table_number?: number | null }>>(
+              "/api/orders/kitchen/live"
+            )
+              .then((list) => syncPendingOrdersForAlerts(list, false))
+              .catch(() => {});
           } else if (msg.event === "waiter_request_created") {
-            if (soundEnabled) playAlertBeep();
             const tbl = (msg.data as { table_number?: number }).table_number;
+            announceWaiterRequest(tbl ?? null);
             onToast("info", `New customer request from Table ${tbl ?? ""}!`);
           }
         }
@@ -139,7 +168,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ user, onLogout, onToas
       setWsConnected
     );
     return () => ws.close();
-  }, [onToast, soundEnabled]);
+  }, [onToast]);
 
   const navItems: { id: AdminPage; label: string; icon: React.FC<{ className?: string }> }[] = [
     { id: "overview", label: t("admin.overview"), icon: LayoutDashboard },

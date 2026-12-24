@@ -1,7 +1,18 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { QrCode, ChefHat, ShieldCheck, Wifi } from "lucide-react";
 import type { User } from "./types";
-import { clearAuthSession, getAuthToken, getStoredUser } from "./services/api";
+import {
+  clearAuthSession,
+  getAuthToken,
+  getStoredUser,
+  setAuthSession,
+  apiRequest,
+} from "./services/api";
+import {
+  applySafeUpdate,
+  startAutoUpdateWatcher,
+  type AppVersionInfo,
+} from "./services/autoUpdate";
 import { BrandLogo } from "./components/BrandLogo";
 import { LanguageToggle } from "./components/LanguageToggle";
 import { ToastContainer, type ToastItem } from "./components/Toast";
@@ -108,6 +119,7 @@ export function App() {
     getAuthToken() ? getStoredUser<User>() : null
   );
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [updateInfo, setUpdateInfo] = useState<AppVersionInfo | null>(null);
 
   const pushToast = useCallback(
     (type: "success" | "error" | "info", message: string) => {
@@ -121,10 +133,36 @@ export function App() {
   );
 
   const handleLogout = useCallback(() => {
+    // Revoke current trusted-device session cleanly on backend (best-effort offline)
+    void apiRequest("/api/auth/logout", { method: "POST" }).catch(() => {});
     clearAuthSession();
     setUser(null);
     pushToast("info", "Signed out.");
   }, [pushToast]);
+
+  // Watch for newly deployed versions (safe reload without losing session/settings)
+  useEffect(() => {
+    return startAutoUpdateWatcher((info) => {
+      setUpdateInfo(info);
+    });
+  }, []);
+
+  // Silently keep trusted-device session renewed on startup when remembered
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    void apiRequest<{ access_token: string; user: User }>("/api/auth/refresh", {
+      method: "POST",
+    })
+      .then((res) => {
+        if (res?.access_token && res?.user) {
+          setAuthSession(res.access_token, res.user);
+          setUser(res.user);
+        }
+      })
+      .catch(() => {
+        // Offline or network hiccup: keep existing valid local session intact
+      });
+  }, []);
 
   useEffect(() => {
     const onExpired = () => {
@@ -182,6 +220,18 @@ export function App() {
 
   return (
     <>
+      {updateInfo && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] bg-brand-900 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-amber-400/50 flex items-center gap-3 text-xs font-bold max-w-[92vw]">
+          <span>New update available (v{updateInfo.version})</span>
+          <button
+            type="button"
+            onClick={() => void applySafeUpdate(updateInfo.buildId)}
+            className="px-3 py-1 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-extrabold shrink-0"
+          >
+            Update Now
+          </button>
+        </div>
+      )}
       {content}
       <ToastContainer
         toasts={toasts}

@@ -1,6 +1,7 @@
 """Password hashing (bcrypt), JWT authentication and RBAC dependencies."""
 
 from datetime import datetime, timedelta, timezone
+import hashlib
 from typing import Callable, Optional
 
 import bcrypt
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import User
+from app.models import TrustedDevice, User
 
 settings = get_settings()
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -33,14 +34,20 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
         return False
 
 
+def hash_device_token(raw_token_id: str) -> str:
+    """Hash a high-entropy device token ID with SHA-256 before storing."""
+    return hashlib.sha256(raw_token_id.encode("utf-8")).hexdigest()
+
+
 def create_access_token(
     user_id: int,
     role: str,
     restaurant_id: Optional[int],
     email: str,
     expires_minutes: Optional[int] = None,
+    token_id: Optional[str] = None,
 ) -> str:
-    """Create a signed JWT token containing role & tenant scope."""
+    """Create a signed JWT token containing role, tenant scope & optional trusted device ID."""
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=expires_minutes or settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
@@ -52,6 +59,8 @@ def create_access_token(
         "exp": expire,
         "iat": datetime.now(timezone.utc),
     }
+    if token_id:
+        payload["tid"] = token_id
     return jwt.encode(
         payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM
     )
@@ -104,6 +113,19 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User account not found or deactivated.",
         )
+
+    tid = payload.get("tid")
+    if tid:
+        dev = (
+            db.query(TrustedDevice)
+            .filter(TrustedDevice.token_id_hash == hash_device_token(str(tid)))
+            .first()
+        )
+        if not dev or dev.revoked_at is not None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="This device session was revoked. Please sign in again.",
+            )
     return user
 
 

@@ -35,9 +35,14 @@ import { useI18n } from "../i18n";
 import { apiRequest, downloadWithAuth, formatMoney } from "../services/api";
 import { ReconnectingWebSocket } from "../services/ws";
 import {
-  playAlertBeep,
-  playNewOrderChime,
+  announceNewOrder,
+  announceWaiterRequest,
+  getSoundEnabled,
+  setSoundEnabled as persistSoundEnabled,
+  stopOrderAlert,
+  syncPendingOrdersForAlerts,
   unlockNotificationSound,
+  useSoundAlertState,
 } from "../services/sound";
 import { BrandLogo } from "../components/BrandLogo";
 import { LanguageToggle } from "../components/LanguageToggle";
@@ -69,16 +74,13 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
   const [categories, setCategories] = useState<Category[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
 
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundState = useSoundAlertState();
+  const soundEnabled = soundState !== "muted";
   const [wsConnected, setWsConnected] = useState(false);
 
   const initialLoadedRef = useRef(false);
   const seenOrderIdsRef = useRef<Set<number>>(new Set());
   const seenReqIdsRef = useRef<Set<number>>(new Set());
-  const soundEnabledRef = useRef(false);
-  useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-  }, [soundEnabled]);
 
   const [takeOrderOpen, setTakeOrderOpen] = useState(false);
   const [manualTable, setManualTable] = useState<string>("");
@@ -117,21 +119,23 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
       if (!initialLoadedRef.current) {
         uniqueOrders.forEach((o) => seenOrderIdsRef.current.add(o.id));
         reqs.forEach((r) => seenReqIdsRef.current.add(r.id));
+        syncPendingOrdersForAlerts(uniqueOrders, false);
         initialLoadedRef.current = true;
       } else {
         for (const o of uniqueOrders) {
           if (o.status === "placed" && !seenOrderIdsRef.current.has(o.id)) {
             seenOrderIdsRef.current.add(o.id);
-            if (soundEnabledRef.current) playNewOrderChime();
+            announceNewOrder(o.id, o.table_number ?? null);
             onToast("info", o.table_number ? `${t("owner.newOrderAlert")} ${t("common.table")} ${o.table_number}` : t("owner.newOrderAlert"));
           } else {
             seenOrderIdsRef.current.add(o.id);
           }
         }
+        syncPendingOrdersForAlerts(uniqueOrders, false);
         for (const r of reqs) {
           if (!seenReqIdsRef.current.has(r.id)) {
             seenReqIdsRef.current.add(r.id);
-            if (soundEnabledRef.current) playAlertBeep();
+            announceWaiterRequest(r.table_number ?? null);
           }
         }
       }
@@ -162,7 +166,7 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
           if (incoming && typeof incoming.id === "number" && !seenOrderIdsRef.current.has(incoming.id)) {
             seenOrderIdsRef.current.add(incoming.id);
             if (initialLoadedRef.current) {
-              if (soundEnabledRef.current) playNewOrderChime();
+              announceNewOrder(incoming.id, incoming.table_number ?? null);
               onToast("info", incoming.table_number ? `${t("owner.newOrderAlert")} ${t("common.table")} ${incoming.table_number}` : t("owner.newOrderAlert"));
             }
           }
@@ -176,8 +180,9 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
             "table_reset",
           ].includes(msg.event)
         ) {
-          if (msg.event === "waiter_request_created" && soundEnabledRef.current) {
-            playAlertBeep();
+          if (msg.event === "waiter_request_created") {
+            const tbl = (msg.data as { table_number?: number }).table_number ?? null;
+            announceWaiterRequest(tbl);
           }
           void loadAll();
         }
@@ -192,12 +197,11 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
   }, [loadAll, onToast, t]);
 
   const handleToggleSound = () => {
-    if (!soundEnabled) {
+    if (soundState === "blocked" || !getSoundEnabled()) {
       unlockNotificationSound();
-      setSoundEnabled(true);
       onToast("success", t("owner.soundEnabled"));
     } else {
-      setSoundEnabled(false);
+      persistSoundEnabled(false);
     }
   };
 
@@ -208,6 +212,7 @@ export const OwnerApp: React.FC<OwnerAppProps> = ({ user, onLogout, onToast }) =
         method: "PATCH",
         body: JSON.stringify({ status, cancel_reason: reason }),
       });
+      if (status !== "placed") stopOrderAlert(orderId);
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
       void loadAll();
     } catch (err) {

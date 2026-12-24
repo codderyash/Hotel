@@ -15,6 +15,7 @@ from app.models.models import (
     Role,
     Subscription,
     TableSession,
+    TrustedDevice,
     User,
     WaiterRequest,
 )
@@ -36,4 +37,5 @@ __all__ = [
     "WaiterRequest",
     "Feedback",
     "AuditLog",
+    "TrustedDevice",
 ]

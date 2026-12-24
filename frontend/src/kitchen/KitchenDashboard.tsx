@@ -16,7 +16,16 @@ import type { Order, OrderStatus, Restaurant, User, WaiterRequest } from "../typ
 import { useI18n } from "../i18n";
 import { apiRequest, getAuthToken } from "../services/api";
 import { ReconnectingWebSocket } from "../services/ws";
-import { playAlertBeep, playNewOrderChime, unlockNotificationSound } from "../services/sound";
+import {
+  announceNewOrder,
+  announceWaiterRequest,
+  getSoundEnabled,
+  setSoundEnabled as persistSoundEnabled,
+  stopOrderAlert,
+  syncPendingOrdersForAlerts,
+  unlockNotificationSound,
+  useSoundAlertState,
+} from "../services/sound";
 import { BrandLogo } from "../components/BrandLogo";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { Modal } from "../components/Modal";
@@ -42,7 +51,8 @@ export const KitchenDashboard: React.FC<KitchenDashboardProps> = ({
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [requests, setRequests] = useState<WaiterRequest[]>([]);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundState = useSoundAlertState();
+  const soundEnabled = soundState !== "muted";
   const [wsConnected, setWsConnected] = useState(false);
   const [kitchenDevices, setKitchenDevices] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -55,19 +65,14 @@ export const KitchenDashboard: React.FC<KitchenDashboardProps> = ({
   const initialLoadedRef = useRef(false);
   const seenOrderIdsRef = useRef<Set<number>>(new Set());
   const seenRequestIdsRef = useRef<Set<number>>(new Set());
-  const soundEnabledRef = useRef(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
-
-  useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-  }, [soundEnabled]);
 
   const notifyNewOrderOnce = useCallback(
     (order: { id: number; table_number?: number | null; order_code?: string }) => {
       if (seenOrderIdsRef.current.has(order.id)) return;
       seenOrderIdsRef.current.add(order.id);
       if (!initialLoadedRef.current) return;
-      if (soundEnabledRef.current) playNewOrderChime();
+      announceNewOrder(order.id, order.table_number ?? null);
       const tbl = order.table_number ? `${t("common.table")} ${order.table_number}` : t("common.walkIn");
       onToast("info", `${t("owner.newOrderAlert")} ${tbl} (${order.order_code || ""})`);
     },
@@ -85,6 +90,7 @@ export const KitchenDashboard: React.FC<KitchenDashboardProps> = ({
       if (!initialLoadedRef.current) {
         deduped.forEach((o) => seenOrderIdsRef.current.add(o.id));
         reqs.forEach((r) => seenRequestIdsRef.current.add(r.id));
+        syncPendingOrdersForAlerts(deduped, false);
         initialLoadedRef.current = true;
       } else {
         for (const o of deduped) {
@@ -94,10 +100,11 @@ export const KitchenDashboard: React.FC<KitchenDashboardProps> = ({
             seenOrderIdsRef.current.add(o.id);
           }
         }
+        syncPendingOrdersForAlerts(deduped, false);
         for (const r of reqs) {
           if (!seenRequestIdsRef.current.has(r.id)) {
             seenRequestIdsRef.current.add(r.id);
-            if (soundEnabledRef.current) playAlertBeep();
+            announceWaiterRequest(r.table_number ?? null);
           }
         }
       }
@@ -139,7 +146,7 @@ export const KitchenDashboard: React.FC<KitchenDashboardProps> = ({
           const req = msg.data as unknown as WaiterRequest;
           if (req && typeof req.id === "number" && !seenRequestIdsRef.current.has(req.id)) {
             seenRequestIdsRef.current.add(req.id);
-            if (soundEnabledRef.current) playAlertBeep();
+            announceWaiterRequest(req.table_number ?? null);
           }
           void loadData();
         } else if (msg.event === "waiter_request_updated") {
@@ -166,12 +173,14 @@ export const KitchenDashboard: React.FC<KitchenDashboardProps> = ({
   }, []);
 
   const handleToggleSound = () => {
-    if (!soundEnabled) {
+    if (soundState === "blocked") {
       unlockNotificationSound();
-      setSoundEnabled(true);
-      onToast("success", "Sound enabled! Keep this page open to hear new orders.");
+      onToast("success", "Voice alerts unlocked and active!");
+    } else if (!getSoundEnabled()) {
+      unlockNotificationSound();
+      onToast("success", "Voice alerts enabled!");
     } else {
-      setSoundEnabled(false);
+      persistSoundEnabled(false);
     }
   };
 
@@ -215,6 +224,7 @@ export const KitchenDashboard: React.FC<KitchenDashboardProps> = ({
         method: "PATCH",
         body: JSON.stringify({ status, cancel_reason: reason }),
       });
+      if (status !== "placed") stopOrderAlert(orderId);
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
       void loadData();
     } catch (err) {
