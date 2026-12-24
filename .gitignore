@@ -20,6 +20,8 @@ npm-debug.log*
 backups/*.sql
 backups/*.zip
 *.log
+public_tunnel_url.txt
+wifi_config.json
 
 # Local fallback DB / local MySQL data if used
 *.db

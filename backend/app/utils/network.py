@@ -1,18 +1,16 @@
-"""Offline LAN IP detection helpers for QR code URL generation."""
+"""Offline LAN & optional public HTTPS URL detection helpers for QR generation."""
 
 import ipaddress
 import socket
 from typing import List
 
-from app.config import get_settings
+from app.config import BASE_DIR, get_settings
+
+TUNNEL_URL_FILE = BASE_DIR / "public_tunnel_url.txt"
 
 
 def detect_lan_ip() -> str:
-    """Detect the server's primary local network IPv4 address without internet access.
-
-    Uses a non-routed UDP socket connect against a private LAN probe address,
-    falling back to hostname lookup so it works even with zero internet access.
-    """
+    """Detect the server's primary local network IPv4 address without internet access."""
     settings = get_settings()
     if settings.SERVER_LAN_IP.strip():
         return settings.SERVER_LAN_IP.strip()
@@ -40,7 +38,6 @@ def detect_lan_ip() -> str:
     except OSError:
         pass
 
-    # Prefer RFC1918 private LAN addresses (192.168.x.x > 10.x.x.x > 172.16-31.x.x)
     for prefix in ("192.168.", "10.", "172."):
         for ip in candidates:
             if ip.startswith(prefix):
@@ -53,8 +50,30 @@ def detect_lan_ip() -> str:
     return candidates[0] if candidates else "127.0.0.1"
 
 
-def get_base_server_url() -> str:
-    """Return the LAN base URL used in generated QR codes."""
+def get_public_base_url() -> str | None:
+    """Return configured or active tunnel public HTTPS base URL if available."""
     settings = get_settings()
-    host = detect_lan_ip()
-    return f"http://{host}:{settings.PORT}"
+    if settings.PUBLIC_BASE_URL.strip():
+        return settings.PUBLIC_BASE_URL.strip().rstrip("/")
+    if TUNNEL_URL_FILE.is_file():
+        try:
+            val = TUNNEL_URL_FILE.read_text(encoding="utf-8").strip().rstrip("/")
+            if val.startswith("https://") or val.startswith("http://"):
+                return val
+        except Exception:
+            pass
+    return None
+
+
+def get_local_base_url() -> str:
+    """Return the local Wi-Fi/hotspot LAN URL (works 100% offline)."""
+    settings = get_settings()
+    return f"http://{detect_lan_ip()}:{settings.PORT}"
+
+
+def get_base_server_url() -> str:
+    """Prefer public HTTPS URL for QR codes (works on customer mobile data), else local LAN URL."""
+    pub = get_public_base_url()
+    if pub:
+        return pub
+    return get_local_base_url()

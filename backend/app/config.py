@@ -17,7 +17,7 @@ QR_CODES_DIR = BASE_DIR / "qr_codes"
 BACKUPS_DIR = BASE_DIR / "backups"
 WIFI_CONFIG_PATH = BASE_DIR / "wifi_config.json"
 
-APP_VERSION = "2.2.1"
+APP_VERSION = "2.3.0"
 
 
 class Settings(BaseSettings):
@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8000
     SERVER_LAN_IP: str = ""
+    PUBLIC_BASE_URL: str = ""
 
     DATABASE_URL: str = (
         "mysql+pymysql://root:password@127.0.0.1:3306/scanserve?charset=utf8mb4"

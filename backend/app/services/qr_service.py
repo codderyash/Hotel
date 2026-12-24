@@ -186,7 +186,7 @@ def generate_table_qr_image(
     )
     draw.text(
         (card_w // 2, 748),
-        "Powered by ScanServe  •  Local Wi-Fi (No App Needed)",
+        "Powered by ScanServe  •  No App Needed",
         fill="#78716C",
         font=font_foot,
         anchor="mm",

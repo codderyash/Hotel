@@ -16,7 +16,7 @@ from app.database import get_db
 from app.models import AuditLog, User
 from app.security.auth import require_roles, resolve_restaurant_scope
 from app.services.backup_service import create_json_snapshot, list_backups
-from app.utils.network import detect_lan_ip, get_base_server_url
+from app.utils.network import detect_lan_ip, get_base_server_url, get_local_base_url, get_public_base_url
 from app.ws_manager import ws_manager
 
 router = APIRouter(prefix="/api/system", tags=["System & Offline Network"])
@@ -83,6 +83,8 @@ def health_check():
         "lan_ip": detect_lan_ip(),
         "port": settings.PORT,
         "base_url": get_base_server_url(),
+        "local_url": get_local_base_url(),
+        "public_url": get_public_base_url(),
         "websocket_stats": ws_manager.stats(),
     }
 
@@ -194,7 +196,9 @@ def network_info(
         "port": settings.PORT,
         "hostname_local": hostname_local,
         "hostname_url": f"http://{hostname_local}:{settings.PORT}",
-        "customer_url_example": f"http://{lan_ip}:{settings.PORT}/menu?table=1",
+        "public_url": get_public_base_url(),
+        "local_url": get_local_base_url(),
+        "customer_url_example": f"{get_base_server_url()}/menu?table=1",
         "kitchen_url": f"http://{lan_ip}:{settings.PORT}/kitchen",
         "kitchen_ws_url": f"ws://{lan_ip}:{settings.PORT}/ws/kitchen",
         "admin_url": f"http://{lan_ip}:{settings.PORT}/admin",
