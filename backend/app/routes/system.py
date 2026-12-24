@@ -2,6 +2,8 @@
 
 import io
 import json
+import socket
+import subprocess
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
@@ -26,6 +28,26 @@ class WifiConfigUpdate(BaseModel):
     security: str = Field(default="WPA", pattern="^(WPA|WEP|nopass)$")
 
 
+def _detect_current_wifi_ssid() -> str:
+    """Best-effort local read of the currently connected Wi-Fi/hotspot SSID on Windows."""
+    try:
+        out = subprocess.check_output(
+            ["netsh", "wlan", "show", "interfaces"],
+            stderr=subprocess.DEVNULL,
+            timeout=2,
+            text=True,
+        )
+        for line in out.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("SSID") and not stripped.startswith("BSSID") and ":" in stripped:
+                val = stripped.split(":", 1)[1].strip()
+                if val:
+                    return val
+    except Exception:
+        pass
+    return "ShreePrasad-Hotspot"
+
+
 def _load_wifi_config() -> dict:
     if WIFI_CONFIG_PATH.is_file():
         try:
@@ -39,7 +61,7 @@ def _load_wifi_config() -> dict:
         except Exception:
             pass
     return {
-        "ssid": "ShreePrasad-Guest",
+        "ssid": _detect_current_wifi_ssid(),
         "password": "",
         "security": "WPA",
     }
@@ -166,9 +188,12 @@ def network_info(
 ):
     settings = get_settings()
     lan_ip = detect_lan_ip()
+    hostname_local = f"{socket.gethostname()}.local"
     return {
         "lan_ip": lan_ip,
         "port": settings.PORT,
+        "hostname_local": hostname_local,
+        "hostname_url": f"http://{hostname_local}:{settings.PORT}",
         "customer_url_example": f"http://{lan_ip}:{settings.PORT}/menu?table=1",
         "kitchen_url": f"http://{lan_ip}:{settings.PORT}/kitchen",
         "kitchen_ws_url": f"ws://{lan_ip}:{settings.PORT}/ws/kitchen",

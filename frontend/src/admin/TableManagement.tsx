@@ -10,6 +10,13 @@ interface TableManagementProps {
   onToast: (type: "success" | "error" | "info", msg: string) => void;
 }
 
+interface WifiMeta {
+  ssid: string;
+  security: string;
+  has_password: boolean;
+  configured: boolean;
+}
+
 export const TableManagement: React.FC<TableManagementProps> = ({
   currencySymbol,
   onToast,
@@ -17,16 +24,19 @@ export const TableManagement: React.FC<TableManagementProps> = ({
   const { t } = useI18n();
   const [tables, setTables] = useState<RestaurantTable[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [wifiMeta, setWifiMeta] = useState<WifiMeta | null>(null);
   const [qrModal, setQrModal] = useState<RestaurantTable | null>(null);
   const [regenerating, setRegenerating] = useState(false);
 
   const load = useCallback(async () => {
-    const [tbls, invs] = await Promise.all([
+    const [tbls, invs, wifi] = await Promise.all([
       apiRequest<RestaurantTable[]>("/api/tables"),
       apiRequest<Invoice[]>("/api/billing/invoices"),
+      apiRequest<WifiMeta>("/api/system/wifi-config").catch(() => null),
     ]);
     setTables(tbls);
     setInvoices(invs);
+    setWifiMeta(wifi);
   }, []);
 
   useEffect(() => {
@@ -60,42 +70,78 @@ export const TableManagement: React.FC<TableManagementProps> = ({
     }
   };
 
-  const handlePrintQr = (table: RestaurantTable) => {
-    const win = window.open("", "_blank", "width=620,height=860");
-    if (!win) return;
-    const src = `${table.qr_image_path || `/api/tables/${table.id}/qr-download`}?t=${Date.now()}`;
-    win.document.write(`<!doctype html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <title>Shree Prasad Khanaval - Table ${table.table_number} QR</title>
-  <style>
-    body { margin: 0; padding: 28px; display: flex; justify-content: center; background: #fff; font-family: "Segoe UI", "Nirmala UI", sans-serif; }
-    .card { width: 420px; border: 5px solid #14532D; border-radius: 26px; overflow: hidden; text-align: center; background: #fff; }
-    .hdr { background: #14532D; color: #fff; padding: 22px 18px 18px; border-bottom: 6px solid #D97706; }
-    .hdr h1 { margin: 0; font-size: 26px; font-weight: 800; }
-    .hdr p { margin: 6px 0 0; font-size: 20px; font-weight: 700; color: #FDE68A; }
-    .qr { padding: 20px; }
-    .qr img { width: 320px; height: 320px; object-fit: cover; object-position: center 52%; border-radius: 12px; }
-    .tbl { display: inline-block; background: #D97706; color: #fff; font-size: 30px; font-weight: 900; padding: 10px 44px; border-radius: 999px; margin: 4px 0 14px; }
-    .cta { font-size: 14px; font-weight: 700; color: #1C1917; margin: 0 0 6px; }
-    .foot { font-size: 11px; color: #78716C; margin: 0 0 20px; }
-  </style>
-</head>
-<body>
+  const buildTwoStepCardHtml = (table: RestaurantTable, nonce: number) => {
+    const src = `${table.qr_image_path || `/api/tables/${table.id}/qr-download`}?t=${nonce}`;
+    const wifiSrc = `/api/system/wifi-qr?t=${nonce}`;
+    const ssid = (wifiMeta?.ssid || "Restaurant Hotspot").replace(/</g, "&lt;");
+    return `
   <div class="card">
     <div class="hdr">
       <h1>Shree Prasad Khanaval</h1>
       <p>श्री प्रसाद खानावळ</p>
     </div>
-    <div class="qr"><img src="${src}" alt="Table ${table.table_number} QR" onload="window.print()" /></div>
-    <div class="tbl">TABLE ${table.table_number}</div>
-    <p class="cta">Scan with your phone camera to view menu &amp; order</p>
-    <p class="foot">Powered by ScanServe • Local Wi-Fi (No App Needed)</p>
-  </div>
+    <div class="tbl-wrap"><span class="tbl">TABLE ${table.table_number} • टेबल ${table.table_number}</span></div>
+    <div class="steps">
+      <div class="step">
+        <div class="badge">STEP 1 • पायरी १</div>
+        <h3>Connect Free Wi-Fi<br/>मोफत Wi-Fi कनेक्ट करा</h3>
+        <img src="${wifiSrc}" alt="Wi-Fi QR" />
+        <div class="ssid">${ssid}</div>
+        <p class="hint">If phone says &ldquo;No internet&rdquo;, tap <b>Keep / Stay connected</b>.<br/>&ldquo;इंटरनेट नाही&rdquo; दिसल्यास <b>कनेक्टेड ठेवा</b> दाबा.</p>
+      </div>
+      <div class="step">
+        <div class="badge step2">STEP 2 • पायरी २</div>
+        <h3>Scan Menu &amp; Order<br/>मेनू उघडून ऑर्डर द्या</h3>
+        <img src="${src}" alt="Table ${table.table_number} QR" class="tbl-qr" />
+        <div class="ssid">No Mobile Data Needed</div>
+        <p class="hint">No app • No login • Instant order<br/>अ‍ॅप नाही • लॉगिन नाही • थेट ऑर्डर</p>
+      </div>
+    </div>
+    <p class="foot">Powered by ScanServe • Offline Local Hotspot Ordering</p>
+  </div>`;
+  };
+
+  const openPrintWindow = (list: RestaurantTable[], title: string) => {
+    const win = window.open("", "_blank", "width=920,height=780");
+    if (!win) return;
+    const nonce = Date.now();
+    win.document.write(`<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>${title}</title>
+  <style>
+    body { margin: 0; padding: 20px; background: #fff; font-family: "Segoe UI", "Nirmala UI", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .card { width: 720px; max-width: 100%; border: 4px solid #14532D; border-radius: 24px; overflow: hidden; text-align: center; background: #fff; page-break-after: always; }
+    .card:last-child { page-break-after: auto; }
+    .hdr { background: #14532D; color: #fff; padding: 18px 16px 14px; border-bottom: 5px solid #D97706; }
+    .hdr h1 { margin: 0; font-size: 26px; font-weight: 800; }
+    .hdr p { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: #FDE68A; }
+    .tbl-wrap { margin: 14px 0 8px; }
+    .tbl { display: inline-block; background: #D97706; color: #fff; font-size: 24px; font-weight: 900; padding: 8px 34px; border-radius: 999px; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 10px 22px 18px; }
+    .step { border: 2px solid #E7E5E4; border-radius: 18px; padding: 14px; background: #FBF6EE; }
+    .badge { display: inline-block; background: #14532D; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 12px; border-radius: 999px; margin-bottom: 6px; }
+    .badge.step2 { background: #D97706; }
+    .step h3 { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: #1C1917; line-height: 1.35; }
+    .step img { width: 220px; height: 220px; object-fit: contain; background: #fff; border: 1px solid #D6D3D1; border-radius: 12px; padding: 6px; }
+    .step img.tbl-qr { object-fit: cover; object-position: center 52%; padding: 0; }
+    .ssid { font-weight: 800; font-size: 13px; color: #14532D; margin-top: 8px; }
+    .hint { font-size: 11px; color: #57534E; margin: 6px 0 0; line-height: 1.45; }
+    .foot { font-size: 11px; color: #78716C; margin: 0 0 14px; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>
+  ${list.map((tbl) => buildTwoStepCardHtml(tbl, nonce)).join("\n")}
+  <script>window.addEventListener("load", () => setTimeout(() => window.print(), 300));</script>
 </body>
 </html>`);
     win.document.close();
+  };
+
+  const handlePrintQr = (table: RestaurantTable) => {
+    openPrintWindow([table], `Shree Prasad Khanaval - Table ${table.table_number} Standee`);
   };
 
   const getPaymentStatusForTable = (table: RestaurantTable): { label: string; className: string } => {
@@ -128,16 +174,32 @@ export const TableManagement: React.FC<TableManagementProps> = ({
             Simple overview of all 4 tables — status, active orders, bill total, payment status &amp; printable QR codes.
           </p>
         </div>
-        <button
-          type="button"
-          disabled={regenerating}
-          onClick={() => void handleRegenerateAll()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-cream-300 text-xs font-bold text-stone-700 hover:bg-cream-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${regenerating ? "animate-spin" : ""}`} />
-          {t("admin.regenerateAllQr")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => openPrintWindow(tables, "Shree Prasad Khanaval - All 4 Table Standees")}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-bold"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            Print All 4 Cards (Wi-Fi + Table QR)
+          </button>
+          <button
+            type="button"
+            disabled={regenerating}
+            onClick={() => void handleRegenerateAll()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-cream-300 text-xs font-bold text-stone-700 hover:bg-cream-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${regenerating ? "animate-spin" : ""}`} />
+            {t("admin.regenerateAllQr")}
+          </button>
+        </div>
       </div>
+
+      {wifiMeta && !wifiMeta.configured && (
+        <div className="px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold">
+          <strong>Tip for one-scan Wi-Fi join:</strong> Open <strong>Settings → Customer Wi-Fi QR Code</strong> and save your hotspot name (<code>{wifiMeta.ssid}</code>) &amp; password once before printing these table standees.
+        </div>
+      )}
 
       {/* 4 Clean Table Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
