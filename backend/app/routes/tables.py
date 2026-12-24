@@ -102,7 +102,7 @@ def resolve_table_from_qr(
         raise HTTPException(status_code=404, detail=f"Table {table} was not found.")
 
     if token:
-        if token != tbl.qr_token:
+        if token != tbl.qr_token and not restaurant.allow_legacy_table_url:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Invalid or expired table QR code. Please scan the latest QR on your table.",
