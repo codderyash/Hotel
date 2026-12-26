@@ -159,7 +159,7 @@ class OrderAlertService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_SERVICE)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Shree Prasad Admin")
+            .setContentTitle("Shree Krupa Khanaval")
             .setContentText("Connected on restaurant Wi-Fi for live orders")
             .setContentIntent(openIntent)
             .setOngoing(true)
