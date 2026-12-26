@@ -15,7 +15,7 @@
             android:layout_height="match_parent" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <!-- Offline / Wrong IP recovery screen -->
+    <!-- Clean offline recovery screen -->
     <LinearLayout
         android:id="@+id/errorLayout"
         android:layout_width="match_parent"
@@ -27,8 +27,8 @@
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="88dp"
-            android:layout_height="88dp"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
             android:contentDescription="@string/app_name"
             android:src="@mipmap/ic_launcher" />
 
@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Shree Prasad Khanaval"
+            android:text="@string/app_name"
             android:textColor="@color/brand_green"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Cannot reach local server. Check restaurant Wi-Fi or update the Server IP."
+            android:text="Cannot reach the restaurant server. Please connect to the restaurant Wi-Fi and tap Retry."
             android:textColor="#57534E"
             android:textSize="14sp" />
 
@@ -60,28 +60,5 @@
             android:text="Retry Connection"
             android:textColor="@color/white"
             android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnServerIp"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:backgroundTint="@color/accent_saffron"
-            android:text="Change Server IP"
-            android:textColor="@color/white"
-            android:textStyle="bold" />
     </LinearLayout>
-
-    <!-- Subtle floating settings pill to change Server IP anytime -->
-    <ImageButton
-        android:id="@+id/btnQuickSettings"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginBottom="72dp"
-        android:layout_marginEnd="10dp"
-        android:alpha="0.4"
-        android:background="@color/brand_green_dark"
-        android:contentDescription="Server Settings"
-        android:src="@android:drawable/ic_menu_manage" />
 </FrameLayout>

@@ -2,7 +2,6 @@ package com.shreeprasad.admin
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,7 +17,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -69,8 +67,6 @@ class MainActivity : AppCompatActivity() {
         errorText = findViewById(R.id.errorText)
 
         findViewById<Button>(R.id.btnRetry).setOnClickListener { loadAdminPortal() }
-        findViewById<Button>(R.id.btnServerIp).setOnClickListener { showServerIpDialog() }
-        findViewById<android.widget.ImageButton>(R.id.btnQuickSettings).setOnClickListener { showServerIpDialog() }
 
         swipeRefresh.setColorSchemeResources(R.color.brand_green, R.color.accent_saffron)
         swipeRefresh.setOnRefreshListener {
@@ -132,7 +128,7 @@ class MainActivity : AppCompatActivity() {
             ) {
                 if (request?.isForMainFrame == true) {
                     swipeRefresh.isRefreshing = false
-                    errorText.text = "Cannot reach ${getServerUrl()}.\nConnect to restaurant Wi-Fi or update the Server IP."
+                    errorText.text = "Cannot reach the restaurant server.\nPlease connect to the restaurant Wi-Fi and tap Retry."
                     errorLayout.visibility = View.VISIBLE
                 }
             }
@@ -152,34 +148,6 @@ class MainActivity : AppCompatActivity() {
         errorLayout.visibility = View.GONE
         swipeRefresh.isRefreshing = true
         webView.loadUrl("${getServerUrl()}/owner")
-    }
-
-    private fun showServerIpDialog() {
-        val input = EditText(this).apply {
-            setText(getServerUrl())
-            hint = "http://192.168.1.100:8000"
-            setPadding(48, 32, 48, 32)
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Restaurant Server Address")
-            .setMessage("Enter the local Wi-Fi server URL hosting ScanServe (no trailing slash).")
-            .setView(input)
-            .setPositiveButton("Save & Connect") { _, _ ->
-                var value = input.text.toString().trim().trimEnd('/')
-                if (!value.startsWith("http://") && !value.startsWith("https://")) {
-                    value = "http://$value"
-                }
-                getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit()
-                    .putString(KEY_SERVER_URL, value)
-                    .apply()
-                startService(Intent(this, OrderAlertService::class.java).apply {
-                    action = OrderAlertService.ACTION_RECONNECT
-                })
-                loadAdminPortal()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 
     private fun requestNotificationPermissionAndStart() {
